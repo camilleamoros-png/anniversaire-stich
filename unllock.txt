@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Unlock Maison</title>
+<style>
+    body {
+        background: #111;
+        color: #fff;
+        font-family: Arial, sans-serif;
+        text-align: center;
+        padding: 30px;
+    }
+    #timer {
+        font-size: 48px;
+        margin-bottom: 20px;
+    }
+    input {
+        padding: 10px;
+        font-size: 20px;
+        border-radius: 8px;
+        border: none;
+    }
+    button {
+        padding: 10px 20px;
+        font-size: 20px;
+        border-radius: 8px;
+        border: none;
+        background: #ff4444;
+        color: white;
+        cursor: pointer;
+    }
+    #result {
+        margin-top: 20px;
+        font-size: 24px;
+    }
+</style>
+</head>
+<body>
+
+<h1>🔐 Unlock - Aventure Personnalisée</h1>
+
+<div id="timer">60:00</div>
+
+<input type="text" id="inputCode" placeholder="Entrez un numéro ou mot">
+<button onclick="checkCode()">Valider</button>
+
+<div id="result"></div>
+
+<script>
+// ----------------- TIMER -------------------
+let time = 60 * 60; // 60 minutes en secondes
+
+function updateTimer() {
+    let minutes = Math.floor(time / 60);
+    let seconds = time % 60;
+    if (seconds < 10) seconds = "0" + seconds;
+    document.getElementById("timer").innerHTML = minutes + ":" + seconds;
+
+    if (time > 0) {
+        time--;
+        setTimeout(updateTimer, 1000);
+    } else {
+        document.getElementById("result").innerHTML = "⛔ Temps écoulé !";
+    }
+}
+updateTimer();
+
+// ------------ DONNÉES DES CARTES / MACHINES -------------
+let singleAnswers = {
+    "10": "TERRY",
+    "12": "HYPER"
+};
+
+// Pour le numéro 63, on attend une séquence de mots dans l'ordre
+let sequenceAnswers = {
+    "63": ["TOMATE", "TISANE", "SPRITZ", "INFUSION"]
+};
+
+let sequenceProgress = {
+    "63": 0
+};
+
+// ----------- FONCTION DE VÉRIFICATION ----------------
+function checkCode() {
+    let code = document.getElementById("inputCode").value.toUpperCase().trim();
+    let result = document.getElementById("result");
+
+    // Vérification des numéros simples
+    if (singleAnswers[code]) {
+        result.innerHTML = "✔️ Correct ! Réponse attendue : " + singleAnswers[code];
+        document.getElementById("inputCode").value = "";
+        return;
+    }
+
+    // Vérification des séquences
+    if (sequenceAnswers["63"]) {
+        let currentIndex = sequenceProgress["63"];
+        if (code === sequenceAnswers["63"][currentIndex]) {
+            sequenceProgress["63"]++;
+            if (sequenceProgress["63"] === sequenceAnswers["63"].length) {
+                result.innerHTML = "✔️ Séquence complète validée pour la carte 63 !";
+                sequenceProgress["63"] = 0; // reset si nécessaire
+            } else {
+                result.innerHTML = "✔️ Correct ! Prochain mot de la séquence...";
+            }
+            document.getElementById("inputCode").value = "";
+            return;
+        }
+    }
+
+    // Si aucune réponse correcte
+    result.innerHTML = "❌ Mauvaise réponse : -3 minutes !";
+    time -= 180; // pénalité 3 minutes
+    if (time < 0) time = 0;
+    document.getElementById("inputCode").value = "";
+}
+</script>
+
+</body>
+</html>
